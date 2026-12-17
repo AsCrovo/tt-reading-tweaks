@@ -14,10 +14,11 @@ export const STYLE_ELEMENT_ID = 'tt-reading-tweaks-style';
 
 const SLIDER_ORDER = [
   'avatarSize',
+  'avatarPadX',
+  'padX',
   'textScale',
   'lineHeight',
   'paraGap',
-  'padX',
   'letterSpacing',
   'desktopMaxWidth',
 ];
@@ -562,7 +563,7 @@ export function createReadingTweaksController(deps = {}) {
             </label>
             <label class="checkbox_label tt-rt-setting-row" for="tt_rt_opt_fullwidth">
               <input id="tt_rt_opt_fullwidth" type="checkbox" />
-              <span>手机端头像置顶并全宽显示正文</span>
+              <span>手机端头像置顶全宽（关闭时自动切为左上角浮动环绕，大头像不挤正文）</span>
             </label>
             <label class="checkbox_label tt-rt-setting-row" for="tt_rt_opt_hide_avatars">
               <input id="tt_rt_opt_hide_avatars" type="checkbox" />

@@ -21,6 +21,15 @@ export const SLIDER_SPECS = Object.freeze({
     decimals: 0,
     unit: 'px',
   },
+  avatarPadX: {
+    key: 'avatarPadX',
+    label: '头像左边距',
+    min: 4,
+    max: 32,
+    step: 2,
+    decimals: 0,
+    unit: 'px',
+  },
   lineHeight: {
     key: 'lineHeight',
     label: '中文行距',
@@ -41,7 +50,7 @@ export const SLIDER_SPECS = Object.freeze({
   },
   padX: {
     key: 'padX',
-    label: '左右留白',
+    label: '正文左右留白',
     min: 6,
     max: 36,
     step: 2,
@@ -151,6 +160,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   fullWidthProse: true,
   hideAvatars: false,
   padX: 14,
+  avatarPadX: 12,
   desktopMaxWidth: 760,
   lineHeight: 1.68,
   paraGap: 0.68,
@@ -208,6 +218,7 @@ export function sanitizeSettings(raw) {
     hideAvatars:
       typeof raw.hideAvatars === 'boolean' ? raw.hideAvatars : defaults.hideAvatars,
     padX: clampNumeric(raw.padX, defaults.padX, SLIDER_SPECS.padX),
+    avatarPadX: clampNumeric(raw.avatarPadX, defaults.avatarPadX, SLIDER_SPECS.avatarPadX),
     desktopMaxWidth: clampNumeric(
       raw.desktopMaxWidth,
       defaults.desktopMaxWidth,
@@ -286,7 +297,10 @@ export function buildOverrideCss(rawSettings) {
   // 1. 变量层（纸墨晨光 v3 与通用变量共用）
   const rootVars = [
     `  --paper-pad-x: ${s.padX}px;`,
+    `  --paper-avatar-pad-x: ${s.avatarPadX}px;`,
     `  --paper-avatar-size: ${s.avatarSize}px;`,
+    `  --paper-avatar-w: var(--paper-avatar-size, 44px);`,
+    `  --paper-avatar-h: var(--paper-avatar-size, 44px);`,
     `  --paper-max-width: ${s.desktopMaxWidth}px;`,
     `  --paper-line-height: ${s.lineHeight};`,
     `  --paper-para-gap: ${s.paraGap}em;`,
@@ -364,16 +378,27 @@ export function buildOverrideCss(rawSettings) {
   }
 }
 
-/* 无论是否开启全宽排版，头像始终按 --paper-avatar-size 尺寸与人像构图显示 */
+/* 消除 TT .mes 首子元素 .for_checkbox:empty 导致的 10px 幽灵空隙 */
+#chat > .mes > .for_checkbox:empty {
+  display: none !important;
+}
+
+/* 兼容 TT 原生 4 种头像形状，仅针对聊天区消息头像缩放并保留原生圆角与 2:3 矩形比例 */
+body.big-avatars {
+  --paper-avatar-w: var(--paper-avatar-size, 44px);
+  --paper-avatar-h: calc(var(--paper-avatar-size, 44px) * 1.5);
+}
+
 #chat > .mes .avatar,
 #chat > .mes .avatar img,
+body.big-avatars #chat > .mes .avatar,
+body.big-avatars #chat > .mes .avatar img,
 body.square-avatars #chat > .mes .avatar,
 body.square-avatars #chat > .mes .avatar img,
 body.rounded-avatars #chat > .mes .avatar,
 body.rounded-avatars #chat > .mes .avatar img {
-  width: var(--paper-avatar-size, 44px) !important;
-  height: var(--paper-avatar-size, 44px) !important;
-  border-radius: 10px;
+  width: var(--paper-avatar-w, var(--paper-avatar-size, 44px)) !important;
+  height: var(--paper-avatar-h, var(--paper-avatar-size, 44px)) !important;
 }
 
 #chat > .mes .avatar img {
@@ -389,8 +414,30 @@ body.rounded-avatars #chat > .mes .avatar img {
 }
 
 #chat > .mes > .mes_block,
-#chat > .mes > .mes_block > .ch_name {
+#chat > .mes > .mes_block > .ch_name,
+#chat > .mes > .mes_block > .mes_text {
   padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+#chat > .mes > .mes_block > .mes_reasoning_details,
+#chat > .mes > .mes_block > .mes_tool_calls,
+#chat > .mes > .mes_block > .mes_media_wrapper,
+#chat > .mes > .mes_block > .mes_file_wrapper,
+#chat > .mes > .mes_block > .mes_bias {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+@media screen and (max-width: 1000px) {
+  #chat > .mes:not(.smallSysMes) {
+    padding: var(--paper-mes-pad-y, 14px) var(--paper-pad-x, 14px) !important;
+  }
+
+  #chat > .mes > .mes_block > .ch_name {
+    min-height: 0 !important;
+    margin-bottom: 4px;
+  }
 }`);
   } else if (s.fullWidthProse) {
     // 4. 手机端头像置顶全宽正文（保留 .mes_block 正常布局流，兼容 hideChatAvatars 驼峰类名）
@@ -398,14 +445,15 @@ body.rounded-avatars #chat > .mes .avatar img {
 @media screen and (max-width: 1000px) {
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
     position: relative !important;
+    padding: var(--paper-mes-pad-y, 14px) 0 !important;
     gap: 0 !important;
   }
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
     position: absolute !important;
     top: var(--paper-mes-pad-y, 14px) !important;
-    left: var(--paper-pad-x, 14px) !important;
-    width: var(--paper-avatar-size, 44px) !important;
+    left: var(--paper-avatar-pad-x, 12px) !important;
+    width: var(--paper-avatar-w, var(--paper-avatar-size, 44px)) !important;
     padding-bottom: 0 !important;
     margin: 0 !important;
     z-index: 2;
@@ -413,23 +461,44 @@ body.rounded-avatars #chat > .mes .avatar img {
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
     padding-left: 0 !important;
+    padding-right: 0 !important;
     margin-left: 0 !important;
     width: 100% !important;
     flex: 1 1 100% !important;
+    box-sizing: border-box;
   }
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
-    padding-left: calc(var(--paper-avatar-size, 44px) + 12px) !important;
-    min-height: calc(var(--paper-avatar-size, 44px) + 2px) !important;
+    padding-left: calc(var(--paper-avatar-pad-x, 12px) + var(--paper-avatar-w, var(--paper-avatar-size, 44px)) + 12px) !important;
+    padding-right: var(--paper-pad-x, 14px) !important;
+    min-height: calc(var(--paper-avatar-h, var(--paper-avatar-size, 44px)) + 2px) !important;
     margin-bottom: 8px;
     align-items: center;
     flex-wrap: wrap;
     box-sizing: border-box;
   }
 
-  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_reasoning_details,
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_text {
+    padding-left: var(--paper-pad-x, 14px) !important;
+    padding-right: var(--paper-pad-x, 14px) !important;
     margin-top: 0;
+    box-sizing: border-box;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_reasoning_details,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_tool_calls,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_media_wrapper,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_file_wrapper,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_bias {
+    margin-top: 0;
+    margin-left: var(--paper-pad-x, 14px);
+    margin-right: var(--paper-pad-x, 14px);
+  }
+
+  body.hideChatAvatars #chat > .mes:not(.smallSysMes),
+  body.hide_chat_avatars #chat > .mes:not(.smallSysMes),
+  body.documentstyle #chat > .mes:not(.smallSysMes) {
+    padding: var(--paper-mes-pad-y, 14px) var(--paper-pad-x, 14px);
   }
 
   body.hideChatAvatars #chat > .mes > .mes_block,
@@ -437,8 +506,31 @@ body.rounded-avatars #chat > .mes .avatar img {
   body.documentstyle #chat > .mes > .mes_block,
   body.hideChatAvatars #chat > .mes > .mes_block > .ch_name,
   body.hide_chat_avatars #chat > .mes > .mes_block > .ch_name,
-  body.documentstyle #chat > .mes > .mes_block > .ch_name {
+  body.documentstyle #chat > .mes > .mes_block > .ch_name,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_text,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_text,
+  body.documentstyle #chat > .mes > .mes_block > .mes_text {
     padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_reasoning_details,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_reasoning_details,
+  body.documentstyle #chat > .mes > .mes_block > .mes_reasoning_details,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_tool_calls,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_tool_calls,
+  body.documentstyle #chat > .mes > .mes_block > .mes_tool_calls,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_media_wrapper,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_media_wrapper,
+  body.documentstyle #chat > .mes > .mes_block > .mes_media_wrapper,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_file_wrapper,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_file_wrapper,
+  body.documentstyle #chat > .mes > .mes_block > .mes_file_wrapper,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_bias,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_bias,
+  body.documentstyle #chat > .mes > .mes_block > .mes_bias {
+    margin-left: 0;
+    margin-right: 0;
   }
 
   #chat > .mes.last_mes.swipes_visible > .mes_block,
@@ -460,32 +552,105 @@ body.rounded-avatars #chat > .mes .avatar img {
   }
 }`);
   } else {
-    // 5. 关闭全宽时在手机端回落标准左右双列（保留 --paper-avatar-size 尺寸并清理置顶偏移）
+    // 5. 关闭全宽时采用方案 A：手机端左上角浮动环绕 + 独立头像左边距/正文留白
     chunks.push(`
 @media screen and (max-width: 1000px) {
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
-    gap: 10px !important;
+    display: flow-root !important;
+    position: relative !important;
+    padding: var(--paper-mes-pad-y, 14px) var(--paper-pad-x, 14px) !important;
+    gap: 0 !important;
   }
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
     position: static !important;
     top: auto !important;
     left: auto !important;
-    width: var(--paper-avatar-size, 44px) !important;
-    margin: 0 !important;
+    float: left !important;
+    width: var(--paper-avatar-w, var(--paper-avatar-size, 44px)) !important;
+    margin-top: 0 !important;
+    margin-left: calc(var(--paper-avatar-pad-x, 12px) - var(--paper-pad-x, 14px)) !important;
+    margin-right: 12px !important;
+    margin-bottom: 6px !important;
+    padding-bottom: 0 !important;
   }
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
+    display: block !important;
     width: auto !important;
-    flex: 1 1 0% !important;
-    padding-left: 2px !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
     margin-left: 0 !important;
+    overflow: visible !important;
   }
 
   body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
+    width: auto !important;
+    min-width: 0 !important;
     padding-left: 0 !important;
+    padding-right: 0 !important;
     min-height: 0 !important;
     margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name > .mes_header_info {
+    min-width: 0;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_text {
+    display: block !important;
+    overflow: visible !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block .mes_reasoning,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block .mes_text blockquote {
+    display: flow-root;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_reasoning_details,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_tool_calls,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_media_wrapper,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_file_wrapper,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_bias {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  body.hideChatAvatars #chat > .mes > .mes_block,
+  body.hide_chat_avatars #chat > .mes > .mes_block,
+  body.documentstyle #chat > .mes > .mes_block,
+  body.hideChatAvatars #chat > .mes > .mes_block > .ch_name,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .ch_name,
+  body.documentstyle #chat > .mes > .mes_block > .ch_name,
+  body.hideChatAvatars #chat > .mes > .mes_block > .mes_text,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .mes_text,
+  body.documentstyle #chat > .mes > .mes_block > .mes_text {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #chat > .mes.last_mes.swipes_visible > .mes_block,
+  #chat > .mes.last_mes:has(.swipeRightBlock) > .mes_block {
+    padding-bottom: 26px;
+  }
+
+  #chat > .mes.last_mes .swipe_left {
+    left: var(--paper-pad-x, 14px);
+    bottom: 6px;
+  }
+
+  #chat > .mes.last_mes .swipeRightBlock {
+    right: var(--paper-pad-x, 14px);
+    bottom: 6px;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
   }
 }`);
   }

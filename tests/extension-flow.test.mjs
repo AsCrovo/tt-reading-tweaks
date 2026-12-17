@@ -312,6 +312,10 @@ test('live slider input, stepper buttons, presets, and reset update style and pe
   const backdrop = h.doc.querySelector('#tt_reading_tweaks_sheet_backdrop');
   assert.ok(backdrop);
 
+  // 0. 校验首屏滑块顺序包含 avatarSize -> avatarPadX -> padX
+  const rangeKeys = backdrop.querySelectorAll('.tt-rt-range').map((el) => el.getAttribute('data-rt-range'));
+  assert.deepEqual(rangeKeys.slice(0, 3), ['avatarSize', 'avatarPadX', 'padX']);
+
   // 1. 拖动行距滑块实时更新 <style id="tt-reading-tweaks-style"> 与徽标
   const lhRange = backdrop.querySelector('[data-rt-range="lineHeight"]');
   lhRange.value = '1.85';
@@ -343,7 +347,7 @@ test('live slider input, stepper buttons, presets, and reset update style and pe
   assert.equal(h.controller.getSettings().paperPreset, 'antique');
   assert.match(h.doc.querySelector(`#${STYLE_ELEMENT_ID}`).textContent, /#EFE8D8/);
 
-  // 4. 调整头像大小滑块与步进按钮
+  // 4. 调整头像大小、头像左边距与正文左右留白滑块及步进按钮
   const avatarRange = backdrop.querySelector('[data-rt-range="avatarSize"]');
   const avatarBadge = backdrop.querySelector('[data-rt-value="avatarSize"]');
   assert.equal(avatarBadge.textContent, '44px');
@@ -359,14 +363,48 @@ test('live slider input, stepper buttons, presets, and reset update style and pe
   assert.equal(h.controller.getSettings().avatarSize, 60);
   assert.equal(avatarBadge.textContent, '60px');
 
+  const avatarPadRange = backdrop.querySelector('[data-rt-range="avatarPadX"]');
+  const avatarPadBadge = backdrop.querySelector('[data-rt-value="avatarPadX"]');
+  assert.equal(avatarPadBadge.textContent, '12px');
+  avatarPadRange.value = '8';
+  avatarPadRange.dispatchEvent({ type: 'input' });
+  assert.equal(avatarPadBadge.textContent, '8px');
+  assert.match(
+    h.doc.querySelector(`#${STYLE_ELEMENT_ID}`).textContent,
+    /--paper-avatar-pad-x:\s*8px;/,
+  );
+  const avatarPadPlus = plusBtns.find((b) => b.getAttribute('data-rt-key') === 'avatarPadX');
+  avatarPadPlus.dispatchEvent({ type: 'click' });
+  assert.equal(h.controller.getSettings().avatarPadX, 10);
+  assert.equal(avatarPadBadge.textContent, '10px');
+
+  const padXRange = backdrop.querySelector('[data-rt-range="padX"]');
+  const padXBadge = backdrop.querySelector('[data-rt-value="padX"]');
+  assert.equal(padXBadge.textContent, '14px');
+  padXRange.value = '18';
+  padXRange.dispatchEvent({ type: 'input' });
+  assert.equal(padXBadge.textContent, '18px');
+  assert.match(
+    h.doc.querySelector(`#${STYLE_ELEMENT_ID}`).textContent,
+    /--paper-pad-x:\s*18px;/,
+  );
+  const padXPlus = plusBtns.find((b) => b.getAttribute('data-rt-key') === 'padX');
+  padXPlus.dispatchEvent({ type: 'click' });
+  assert.equal(h.controller.getSettings().padX, 20);
+  assert.equal(padXBadge.textContent, '20px');
+
   // 5. 点击恢复默认
   const resetBtn = backdrop.querySelector('#tt_rt_sheet_reset_btn');
   resetBtn.dispatchEvent({ type: 'click' });
   assert.equal(h.controller.getSettings().lineHeight, 1.68);
   assert.equal(h.controller.getSettings().avatarSize, 44);
+  assert.equal(h.controller.getSettings().avatarPadX, 12);
+  assert.equal(h.controller.getSettings().padX, 14);
   assert.equal(h.controller.getSettings().paperPreset, 'theme');
   assert.equal(lhBadge.textContent, '1.68');
   assert.equal(avatarBadge.textContent, '44px');
+  assert.equal(avatarPadBadge.textContent, '12px');
+  assert.equal(padXBadge.textContent, '14px');
 });
 
 test('applyOverrideStyles keeps tt-reading-tweaks-style at the end of head after theme #custom-style', () => {

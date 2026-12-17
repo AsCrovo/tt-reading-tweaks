@@ -23,14 +23,28 @@
       --paper-border-strong: rgba(92, 75, 58, 0.28);
 
       --paper-pad-x: 14px;
+      --paper-avatar-pad-x: 12px;
       --paper-mes-pad-y: 14px;
       --paper-avatar-size: 44px;
+      --paper-avatar-w: var(--paper-avatar-size, 44px);
+      --paper-avatar-h: var(--paper-avatar-size, 44px);
       --paper-max-width: 760px;
       --paper-line-height: 1.68;
       --paper-para-gap: 0.68em;
       --paper-letter-spacing: 0.02em;
       --paper-text-size-ratio: 1;
       --mes-right-spacing: 0px;
+
+      /* TT 原生头像与基础主题变量 */
+      --avatar-base-height: 50px;
+      --avatar-base-width: 50px;
+      --avatar-base-border-radius: 2px;
+      --avatar-base-border-radius-round: 50%;
+      --avatar-base-border-radius-rounded: 10px;
+      --big-avatar-border-factor: 5;
+      --SmartThemeBorderColor: rgba(92, 75, 58, 0.2);
+      --SmartThemeEmColor: #5D554C;
+      --SmartThemeQuoteColor: #9C3D30;
 
       --mainFontFamily: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
       --fontScale: 1.15;
@@ -141,27 +155,194 @@
       border-left: 3px solid rgba(59, 98, 82, 0.56);
     }
 
+    .for_checkbox {
+      display: block;
+      width: 0;
+      margin-right: 10px;
+    }
+
     .mes .mesAvatarWrapper {
       flex-shrink: 0;
     }
 
-    .mes .avatar,
-    .mes .avatar img {
-      width: var(--paper-avatar-size, 44px);
-      height: var(--paper-avatar-size, 44px);
-      border-radius: 10px;
+    /* 忠实还原 TT 原生 4 种头像形状基准（不使用硬编码 border-radius: 10px） */
+    .avatar {
+      width: var(--avatar-base-width);
+      height: var(--avatar-base-height);
+      border-radius: var(--avatar-base-border-radius-round);
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: var(--avatar-base-width);
+      height: var(--avatar-base-height);
+      object-fit: cover;
+      border-radius: var(--avatar-base-border-radius-round);
+      border: 1px solid rgba(92, 75, 58, 0.2);
+      object-position: center 20%;
       display: block;
     }
 
-    .mes .avatar img {
-      border: 1px solid rgba(92, 75, 58, 0.2);
-      object-fit: cover;
-      object-position: center 20%;
+    body.big-avatars .avatar,
+    body.big-avatars .avatar img {
+      width: calc(var(--avatar-base-width) * 1.2);
+      height: calc(var(--avatar-base-height) * 1.8);
+      border-radius: calc(var(--avatar-base-border-radius) * var(--big-avatar-border-factor));
     }
 
+    body.square-avatars .avatar,
+    body.square-avatars .avatar img {
+      border-radius: var(--avatar-base-border-radius) !important;
+    }
+
+    body.rounded-avatars .avatar,
+    body.rounded-avatars .avatar img {
+      border-radius: var(--avatar-base-border-radius-rounded) !important;
+    }
+
+    /* 模拟 TT 原生 .mes_block（含易触发 BFC 掉行的 overflow-x: hidden; overflow-y: clip; width: 100%） */
     .mes_block {
-      min-width: 0;
       flex: 1 1 auto;
+      min-width: 0;
+      padding-left: 10px;
+      overflow-x: hidden;
+      overflow-y: clip;
+      width: 100%;
+    }
+
+    /* 顶部 4 种原生形状实测验证条（仅在 ?mode=float-wrap 时展示） */
+    .tt-shape-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px;
+      background-color: var(--paper-reasoning-bg);
+      border-bottom: 1px solid var(--paper-border);
+      flex: 0 0 auto;
+    }
+
+    body.show-shape-strip .tt-shape-strip {
+      display: flex;
+    }
+
+    .tt-shape-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--paper-ink-muted);
+      line-height: 1.2;
+    }
+
+    .tt-shape-chip .tt-shape-box {
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(92, 75, 58, 0.25);
+      background: linear-gradient(145deg, #E3DAC9, #C8BCA6);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: block;
+    }
+
+    .tt-shape-chip .tt-shape-box.is-round {
+      border-radius: var(--avatar-base-border-radius-round);
+    }
+
+    .tt-shape-chip .tt-shape-box.is-big {
+      width: 18px;
+      height: 27px;
+      border-radius: calc(var(--avatar-base-border-radius) * var(--big-avatar-border-factor));
+    }
+
+    .tt-shape-chip .tt-shape-box.is-square {
+      border-radius: var(--avatar-base-border-radius);
+    }
+
+    .tt-shape-chip .tt-shape-box.is-rounded {
+      border-radius: var(--avatar-base-border-radius-rounded);
+    }
+
+    .mes_reasoning_details {
+      margin: 4px 0 8px;
+    }
+
+    .mes_reasoning_summary {
+      list-style: none;
+    }
+
+    .mes_reasoning_summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mes_reasoning_header {
+      background-color: var(--paper-reasoning-bg);
+      color: #4F4942;
+      border: 1px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      margin: 0.3em 0;
+      font-size: 0.85em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mes_reasoning {
+      background-color: var(--paper-reasoning-bg);
+      color: #4F4942;
+      border-left: 3px solid var(--paper-accent);
+      border-radius: 0 6px 6px 0;
+      padding: 8px 12px;
+      margin-top: 4px;
+      margin-bottom: 0.65em;
+    }
+
+    .mes_reasoning p {
+      margin-top: 0;
+      margin-bottom: var(--paper-para-gap);
+    }
+
+    .mes_reasoning p:last-child {
+      margin-bottom: 0;
+    }
+
+    .mes_text blockquote {
+      background-color: rgba(236, 229, 215, 0.55);
+      border-left: 3px solid var(--paper-quote);
+      border-radius: 0 6px 6px 0;
+      padding: 0.5em 0.85em;
+      margin: 0.6em 0;
+      color: #3D3731;
+    }
+
+    .swipe_left,
+    .swipe_right {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--paper-ink-muted);
+      opacity: 0.72;
+      font-size: 15px;
+    }
+
+    .swipe_left {
+      position: absolute;
+      left: 14px;
+      bottom: 6px;
+    }
+
+    .swipeRightBlock {
+      position: absolute;
+      right: 14px;
+      bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--paper-ink-muted);
+      font-size: 11px;
     }
 
     .ch_name {
@@ -345,19 +526,26 @@
     </div>
 
     <div id="sheld">
+      <div class="tt-shape-strip" id="tt_shape_strip" aria-label="原生 4 种头像形状校验">
+        <div class="tt-shape-chip"><span class="tt-shape-box is-round"></span><span>圆形 50%</span></div>
+        <div class="tt-shape-chip"><span class="tt-shape-box is-big"></span><span>矩形 2:3</span></div>
+        <div class="tt-shape-chip"><span class="tt-shape-box is-square"></span><span>方形 2px</span></div>
+        <div class="tt-shape-chip"><span class="tt-shape-box is-rounded"></span><span>圆角 10px</span></div>
+      </div>
       <div id="chat">
-        <!-- 1 行极短用户消息（验证不撞 44px 头像下沿） -->
+        <!-- 1 行极短用户消息（验证方案 A 下高头像不裁切 + .for_checkbox 空节点不留白） -->
         <div class="mes" mesid="0" is_user="true">
+          <div class="for_checkbox"></div>
           <div class="mesAvatarWrapper">
             <div class="avatar">
-              <img alt="申头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23D8D0C0'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%239C3D30' opacity='.8'/%3E%3Cpath d='M16 74c3-14 14-21 24-21s21 7 24 21' fill='%233B6252' opacity='.85'/%3E%3C/svg%3E" />
+              <img alt="申头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 120'%3E%3Crect width='80' height='120' fill='%23D8D0C0'/%3E%3Ccircle cx='40' cy='42' r='16' fill='%239C3D30' opacity='.85'/%3E%3Cpath d='M12 108c4-22 16-32 28-32s24 10 28 32' fill='%233B6252' opacity='.88'/%3E%3C/svg%3E" />
             </div>
           </div>
           <div class="mes_block">
             <div class="ch_name">
               <div class="mes_header_info" style="flex-direction:row; align-items:center; gap:6px;">
                 <span class="name_text">申</span>
-                <small class="timestamp">December 17, 2026 4:33 PM</small>
+                <small class="timestamp">4:33 PM</small>
               </div>
               <div class="mes_buttons">
                 <span>•••</span>
@@ -370,19 +558,56 @@
           </div>
         </div>
 
-        <!-- 3 行角色信息头 + 长文 -->
+        <!-- 思考块与 2:3 竖矩形头像并排（验证 .mes_reasoning 的 flow-root 不钻入浮动头像下方） -->
         <div class="mes" mesid="1" is_user="false">
+          <div class="for_checkbox"></div>
           <div class="mesAvatarWrapper">
             <div class="avatar">
-              <img alt="玛瑞斯全境DM主持人头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23E3DAC9'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%233B6252' opacity='.85'/%3E%3Cpath d='M16 74c3-14 14-21 24-21s21 7 24 21' fill='%235D554C' opacity='.8'/%3E%3C/svg%3E" />
+              <img alt="沈砚头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 120'%3E%3Crect width='80' height='120' fill='%23E3DAC9'/%3E%3Ccircle cx='40' cy='42' r='16' fill='%233B6252' opacity='.88'/%3E%3Cpath d='M12 108c4-22 16-32 28-32s24 10 28 32' fill='%235D554C' opacity='.82'/%3E%3C/svg%3E" />
             </div>
           </div>
           <div class="mes_block">
             <div class="ch_name">
-              <div class="mes_header_info">
-                <span class="name_text">玛瑞斯全境DM主持人</span>
-                <small class="timestamp">December 17, 2026 4:33 PM</small>
-                <small class="mes_generation_info">首字 11.0s 5.4 词符/秒</small>
+              <div class="mes_header_info" style="flex-direction:row; align-items:center; gap:6px;">
+                <span class="name_text">沈砚</span>
+                <small class="timestamp">4:34 PM</small>
+              </div>
+              <div class="mes_buttons">
+                <span>•••</span>
+                <span>✎</span>
+              </div>
+            </div>
+            <details class="mes_reasoning_details" open>
+              <summary class="mes_reasoning_summary">
+                <div class="mes_reasoning_header">
+                  <span>思考过程 · 3.2 秒</span>
+                  <span>▲</span>
+                </div>
+              </summary>
+              <div class="mes_reasoning">
+                <p>思考块紧贴头像右侧安全对齐，绝不钻入头像底下。</p>
+              </div>
+            </details>
+            <div class="mes_text">
+              <p><q>“别急着翻最后一页，”</q> 沈砚抬起眼，目光穿过浮动的茶烟。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 长文环绕：首段紧贴 56×84 高头像右侧环绕，越过底边后自动回满 16px..16px 宽度 -->
+        <div class="mes last_mes swipes_visible" mesid="2" is_user="false">
+          <div class="for_checkbox"></div>
+          <div class="mesAvatarWrapper">
+            <div class="avatar">
+              <img alt="玛瑞斯全境DM主持人头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 120'%3E%3Crect width='80' height='120' fill='%23DDD3BF'/%3E%3Ccircle cx='40' cy='42' r='16' fill='%233B6252' opacity='.88'/%3E%3Cpath d='M12 108c4-22 16-32 28-32s24 10 28 32' fill='%235D554C' opacity='.82'/%3E%3C/svg%3E" />
+            </div>
+          </div>
+          <div class="swipe_left" title="上一条">‹</div>
+          <div class="mes_block">
+            <div class="ch_name">
+              <div class="mes_header_info" style="flex-direction:row; align-items:center; gap:6px;">
+                <span class="name_text">玛瑞斯DM</span>
+                <small class="timestamp">4:35 PM</small>
               </div>
               <div class="mes_buttons">
                 <span>•••</span>
@@ -390,9 +615,13 @@
               </div>
             </div>
             <div class="mes_text">
-              <p><em>檐角雨滴顺着青瓦滑落，敲在石阶上发出沉闷的声响。他将铜剪拨亮灯芯，指腹轻轻抚过纸面受潮后微微起皱的纹路。</em></p>
-              <p><q>“别急着翻最后一页，”</q> 沈砚抬起眼，目光穿过案几上浮动的茶烟，落进你掌心那枚残印里。</p>
+              <p><em>檐角雨滴顺着青瓦滑落，敲在石阶上发出沉闷的声响。他拨亮灯芯，指腹轻轻抚过纸面受潮后起皱的纹路，仔细核对夹层背面的蜡印落款，随后将整卷手抄长文平铺在案几中央。</em></p>
+              <p>当正文越过头像底边后，整段文字自动回满到左右 16px 舒适边距之间，大头像与边距调节互不挤压正文宽度。</p>
             </div>
+          </div>
+          <div class="swipeRightBlock">
+            <div class="swipe_right" title="下一条">›</div>
+            <div class="swipes-counter">1 / 2</div>
           </div>
         </div>
       </div>
@@ -434,8 +663,35 @@
   <script type="module">
     import '../index.js';
     const ctrl = window.__ttReadingTweaksController;
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') || 'sheet';
+    const avatarStyle = params.get('avatarStyle') || (mode === 'float-wrap' ? 'big' : 'rounded');
+
+    document.body.classList.remove('big-avatars', 'square-avatars', 'rounded-avatars');
+    if (avatarStyle === 'big') document.body.classList.add('big-avatars');
+    else if (avatarStyle === 'square') document.body.classList.add('square-avatars');
+    else if (avatarStyle === 'rounded') document.body.classList.add('rounded-avatars');
+
     if (ctrl) {
-      ctrl.openSheet();
+      if (mode === 'float-wrap') {
+        document.body.classList.add('show-shape-strip');
+        ctrl.updateSettings({
+          enabled: true,
+          fullWidthProse: false,
+          hideAvatars: false,
+          avatarSize: 56,
+          avatarPadX: 8,
+          padX: 16,
+        });
+        ctrl.closeSheet();
+      } else {
+        ctrl.updateSettings({
+          enabled: true,
+          fullWidthProse: true,
+          hideAvatars: false,
+        });
+        ctrl.openSheet();
+      }
     }
   </script>
 </body>
