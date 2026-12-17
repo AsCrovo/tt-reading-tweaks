@@ -413,30 +413,46 @@ body.rounded-avatars #chat > .mes .avatar img {
   display: none !important;
 }
 
-#chat > .mes > .mes_block,
-#chat > .mes > .mes_block > .ch_name,
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block,
+#chat > .mes > .mes_block {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name,
+#chat > .mes > .mes_block > .ch_name {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  min-height: 0 !important;
+  margin-bottom: 4px;
+}
+
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_text,
 #chat > .mes > .mes_block > .mes_text {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
 
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_reasoning_details,
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_tool_calls,
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_media_wrapper,
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_file_wrapper,
+body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_bias,
 #chat > .mes > .mes_block > .mes_reasoning_details,
 #chat > .mes > .mes_block > .mes_tool_calls,
 #chat > .mes > .mes_block > .mes_media_wrapper,
 #chat > .mes > .mes_block > .mes_file_wrapper,
 #chat > .mes > .mes_block > .mes_bias {
-  margin-left: 0;
-  margin-right: 0;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 @media screen and (max-width: 1000px) {
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes),
   #chat > .mes:not(.smallSysMes) {
     padding: var(--paper-mes-pad-y, 14px) var(--paper-pad-x, 14px) !important;
-  }
-
-  #chat > .mes > .mes_block > .ch_name {
-    min-height: 0 !important;
-    margin-bottom: 4px;
   }
 }`);
   } else if (s.fullWidthProse) {

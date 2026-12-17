@@ -174,7 +174,13 @@ test('buildOverrideCss preserves native avatar shapes, removes for_checkbox gap,
     hideAvatars: true,
   });
   assert.match(hideCss, /#chat > \.mes \.mesAvatarWrapper[\s\S]*?display:\s*none\s*!important/);
+  assert.match(
+    hideCss,
+    /body:not\(\.hideChatAvatars\):not\(\.hide_chat_avatars\):not\(\.documentstyle\) #chat > \.mes:not\(\.smallSysMes\)/,
+  );
+  assert.match(hideCss, />\s*\.mes_block[\s\S]*?width:\s*100%\s*!important/);
   assert.match(hideCss, />\s*\.ch_name[\s\S]*?padding-left:\s*0\s*!important/);
+  assert.match(hideCss, />\s*\.mes_reasoning_details[\s\S]*?margin-left:\s*0\s*!important;\s*margin-right:\s*0\s*!important;/);
 });
 
 test('textScale only scales chat prose and reasoning without touching top/bottom bars', () => {
