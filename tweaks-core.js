@@ -399,6 +399,7 @@ body.rounded-avatars #chat > .mes .avatar,
 body.rounded-avatars #chat > .mes .avatar img {
   width: var(--paper-avatar-w, var(--paper-avatar-size, 44px)) !important;
   height: var(--paper-avatar-h, var(--paper-avatar-size, 44px)) !important;
+  box-sizing: border-box;
 }
 
 #chat > .mes .avatar img {

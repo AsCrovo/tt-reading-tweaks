@@ -293,7 +293,7 @@ export function createReadingTweaksController(deps = {}) {
       updateSettings({ enabled: !settings.enabled });
     });
 
-    const resetBtn = createEl('button', 'tt-rt-chip-btn', '恢复默认');
+    const resetBtn = createEl('button', 'tt-rt-chip-btn', '重置');
     resetBtn.id = 'tt_rt_sheet_reset_btn';
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {

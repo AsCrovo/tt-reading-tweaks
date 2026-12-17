@@ -95,8 +95,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 6px;
+  padding: 8px 12px;
   background-color: var(--tt-rt-bg);
   border-bottom: 1px solid var(--tt-rt-border);
   flex-shrink: 0;
@@ -105,7 +105,7 @@
 .tt-rt-sheet-title-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -113,20 +113,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   background: var(--tt-rt-surface);
   border: 1px solid var(--tt-rt-border);
   color: var(--tt-rt-accent);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
 
 .tt-rt-sheet-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--tt-rt-ink);
   white-space: nowrap;
@@ -135,18 +135,18 @@
 .tt-rt-sheet-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .tt-rt-chip-btn {
   min-height: 36px;
-  padding: 0 11px;
+  padding: 0 9px;
   border-radius: 9px;
   border: 1px solid var(--tt-rt-border-strong);
   background: var(--tt-rt-surface);
   color: var(--tt-rt-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;

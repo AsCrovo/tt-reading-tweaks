@@ -123,6 +123,10 @@ test('buildOverrideCss preserves native avatar shapes, removes for_checkbox gap,
   assert.doesNotMatch(fullWidthCss, /border-radius:\s*(10|8)px/);
   assert.match(fullWidthCss, /width:\s*var\(--paper-avatar-w,\s*var\(--paper-avatar-size,\s*44px\)\)\s*!important;/);
   assert.match(fullWidthCss, /height:\s*var\(--paper-avatar-h,\s*var\(--paper-avatar-size,\s*44px\)\)\s*!important;/);
+  assert.match(
+    fullWidthCss,
+    /#chat > \.mes \.avatar[\s\S]*?height:\s*var\(--paper-avatar-h,\s*var\(--paper-avatar-size,\s*44px\)\)\s*!important;\s*box-sizing:\s*border-box;/,
+  );
   assert.match(fullWidthCss, /object-fit:\s*cover;\s*object-position:\s*center 20%;/);
   assert.match(fullWidthCss, /body:not\(\.hideChatAvatars\):not\(\.hide_chat_avatars\):not\(\.documentstyle\)/);
   assert.match(fullWidthCss, /\.mesAvatarWrapper[\s\S]*?position:\s*absolute\s*!important[\s\S]*?left:\s*var\(--paper-avatar-pad-x,\s*12px\)\s*!important/);
