@@ -12,6 +12,15 @@ export const SLIDER_SPECS = Object.freeze({
     decimals: 0,
     unit: '%',
   },
+  avatarSize: {
+    key: 'avatarSize',
+    label: '头像大小',
+    min: 28,
+    max: 68,
+    step: 4,
+    decimals: 0,
+    unit: 'px',
+  },
   lineHeight: {
     key: 'lineHeight',
     label: '中文行距',
@@ -146,6 +155,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   lineHeight: 1.68,
   paraGap: 0.68,
   textScale: 100,
+  avatarSize: 44,
   letterSpacing: 0.3,
   paperPreset: 'theme',
 });
@@ -206,6 +216,7 @@ export function sanitizeSettings(raw) {
     lineHeight: clampNumeric(raw.lineHeight, defaults.lineHeight, SLIDER_SPECS.lineHeight),
     paraGap: clampNumeric(raw.paraGap, defaults.paraGap, SLIDER_SPECS.paraGap),
     textScale: clampNumeric(raw.textScale, defaults.textScale, SLIDER_SPECS.textScale),
+    avatarSize: clampNumeric(raw.avatarSize, defaults.avatarSize, SLIDER_SPECS.avatarSize),
     letterSpacing: clampNumeric(
       raw.letterSpacing,
       defaults.letterSpacing,
@@ -275,6 +286,7 @@ export function buildOverrideCss(rawSettings) {
   // 1. 变量层（纸墨晨光 v3 与通用变量共用）
   const rootVars = [
     `  --paper-pad-x: ${s.padX}px;`,
+    `  --paper-avatar-size: ${s.avatarSize}px;`,
     `  --paper-max-width: ${s.desktopMaxWidth}px;`,
     `  --paper-line-height: ${s.lineHeight};`,
     `  --paper-para-gap: ${s.paraGap}em;`,
@@ -350,6 +362,23 @@ export function buildOverrideCss(rawSettings) {
     padding-left: var(--paper-pad-x, 14px);
     padding-right: var(--paper-pad-x, 14px);
   }
+}
+
+/* 无论是否开启全宽排版，头像始终按 --paper-avatar-size 尺寸与人像构图显示 */
+#chat > .mes .avatar,
+#chat > .mes .avatar img,
+body.square-avatars #chat > .mes .avatar,
+body.square-avatars #chat > .mes .avatar img,
+body.rounded-avatars #chat > .mes .avatar,
+body.rounded-avatars #chat > .mes .avatar img {
+  width: var(--paper-avatar-size, 44px) !important;
+  height: var(--paper-avatar-size, 44px) !important;
+  border-radius: 10px;
+}
+
+#chat > .mes .avatar img {
+  object-fit: cover;
+  object-position: center 20%;
 }`);
 
   // 3. 隐藏头像模式（纯文字沉浸模式）
@@ -364,41 +393,52 @@ export function buildOverrideCss(rawSettings) {
   padding-left: 0 !important;
 }`);
   } else if (s.fullWidthProse) {
-    // 4. 手机端头像置顶全宽正文（保留 .mes_block 正常布局流）
+    // 4. 手机端头像置顶全宽正文（保留 .mes_block 正常布局流，兼容 hideChatAvatars 驼峰类名）
     chunks.push(`
 @media screen and (max-width: 1000px) {
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
-    position: relative;
-    gap: 0;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
+    position: relative !important;
+    gap: 0 !important;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
-    position: absolute;
-    top: var(--paper-mes-pad-y, 14px);
-    left: var(--paper-pad-x, 14px);
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
+    position: absolute !important;
+    top: var(--paper-mes-pad-y, 14px) !important;
+    left: var(--paper-pad-x, 14px) !important;
+    width: var(--paper-avatar-size, 44px) !important;
     padding-bottom: 0 !important;
-    margin: 0;
+    margin: 0 !important;
     z-index: 2;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .avatar,
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .avatar img {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
-    padding-left: 0;
-    width: 100%;
-  }
-
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
-    padding-left: 38px;
-    min-height: 32px;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
+    padding-left: calc(var(--paper-avatar-size, 44px) + 12px) !important;
+    min-height: calc(var(--paper-avatar-size, 44px) + 2px) !important;
+    margin-bottom: 8px;
     align-items: center;
     flex-wrap: wrap;
     box-sizing: border-box;
+  }
+
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_reasoning_details,
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .mes_text {
+    margin-top: 0;
+  }
+
+  body.hideChatAvatars #chat > .mes > .mes_block,
+  body.hide_chat_avatars #chat > .mes > .mes_block,
+  body.documentstyle #chat > .mes > .mes_block,
+  body.hideChatAvatars #chat > .mes > .mes_block > .ch_name,
+  body.hide_chat_avatars #chat > .mes > .mes_block > .ch_name,
+  body.documentstyle #chat > .mes > .mes_block > .ch_name {
+    padding-left: 0 !important;
   }
 
   #chat > .mes.last_mes.swipes_visible > .mes_block,
@@ -420,29 +460,32 @@ export function buildOverrideCss(rawSettings) {
   }
 }`);
   } else {
-    // 5. 关闭全宽时在手机端回落标准左右双列（覆盖纸墨晨光 v3 的默认置顶）
+    // 5. 关闭全宽时在手机端回落标准左右双列（保留 --paper-avatar-size 尺寸并清理置顶偏移）
     chunks.push(`
 @media screen and (max-width: 1000px) {
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
-    gap: 10px;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) {
+    gap: 10px !important;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
-    position: static;
-    top: auto;
-    left: auto;
-    margin: 0;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) .mesAvatarWrapper {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: var(--paper-avatar-size, 44px) !important;
+    margin: 0 !important;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
-    width: auto;
-    flex: 1 1 auto;
-    padding-left: 2px;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block {
+    width: auto !important;
+    flex: 1 1 0% !important;
+    padding-left: 2px !important;
+    margin-left: 0 !important;
   }
 
-  body:not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
-    padding-left: 0;
-    min-height: 0;
+  body:not(.hideChatAvatars):not(.hide_chat_avatars):not(.documentstyle) #chat > .mes:not(.smallSysMes) > .mes_block > .ch_name {
+    padding-left: 0 !important;
+    min-height: 0 !important;
+    margin-bottom: 4px;
   }
 }`);
   }

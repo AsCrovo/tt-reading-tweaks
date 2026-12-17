@@ -68,6 +68,12 @@ function createMockElement(tagName = 'div') {
     attributes: {},
     children,
     parentNode: null,
+    get nextSibling() {
+      if (!this.parentNode) return null;
+      const idx = this.parentNode.children.indexOf(this);
+      if (idx < 0 || idx >= this.parentNode.children.length - 1) return null;
+      return this.parentNode.children[idx + 1];
+    },
     get innerHTML() {
       return innerHtmlValue;
     },
@@ -127,6 +133,9 @@ function createMockElement(tagName = 'div') {
       return true;
     },
     appendChild(child) {
+      if (child.parentNode && typeof child.parentNode.removeChild === 'function') {
+        child.parentNode.removeChild(child);
+      }
       child.parentNode = this;
       children.push(child);
       return child;
@@ -334,12 +343,43 @@ test('live slider input, stepper buttons, presets, and reset update style and pe
   assert.equal(h.controller.getSettings().paperPreset, 'antique');
   assert.match(h.doc.querySelector(`#${STYLE_ELEMENT_ID}`).textContent, /#EFE8D8/);
 
-  // 4. 点击恢复默认
+  // 4. 调整头像大小滑块与步进按钮
+  const avatarRange = backdrop.querySelector('[data-rt-range="avatarSize"]');
+  const avatarBadge = backdrop.querySelector('[data-rt-value="avatarSize"]');
+  assert.equal(avatarBadge.textContent, '44px');
+  avatarRange.value = '56';
+  avatarRange.dispatchEvent({ type: 'input' });
+  assert.equal(avatarBadge.textContent, '56px');
+  assert.match(
+    h.doc.querySelector(`#${STYLE_ELEMENT_ID}`).textContent,
+    /--paper-avatar-size:\s*56px;/,
+  );
+  const avatarPlus = plusBtns.find((b) => b.getAttribute('data-rt-key') === 'avatarSize');
+  avatarPlus.dispatchEvent({ type: 'click' });
+  assert.equal(h.controller.getSettings().avatarSize, 60);
+  assert.equal(avatarBadge.textContent, '60px');
+
+  // 5. 点击恢复默认
   const resetBtn = backdrop.querySelector('#tt_rt_sheet_reset_btn');
   resetBtn.dispatchEvent({ type: 'click' });
   assert.equal(h.controller.getSettings().lineHeight, 1.68);
+  assert.equal(h.controller.getSettings().avatarSize, 44);
   assert.equal(h.controller.getSettings().paperPreset, 'theme');
   assert.equal(lhBadge.textContent, '1.68');
+  assert.equal(avatarBadge.textContent, '44px');
+});
+
+test('applyOverrideStyles keeps tt-reading-tweaks-style at the end of head after theme #custom-style', () => {
+  const h = createHarness();
+  h.controller.boot();
+
+  const customStyle = h.doc.createElement('style');
+  customStyle.id = 'custom-style';
+  h.head.appendChild(customStyle);
+  assert.equal(h.head.children.at(-1).id, 'custom-style');
+
+  h.controller.updateSettings({ avatarSize: 52 });
+  assert.equal(h.head.children.at(-1).id, STYLE_ELEMENT_ID);
 });
 
 test('upper transparent area click and Escape close the live sheet, toolbar toggle works', () => {

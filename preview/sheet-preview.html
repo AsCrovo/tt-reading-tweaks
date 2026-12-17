@@ -24,6 +24,7 @@
 
       --paper-pad-x: 14px;
       --paper-mes-pad-y: 14px;
+      --paper-avatar-size: 44px;
       --paper-max-width: 760px;
       --paper-line-height: 1.68;
       --paper-para-gap: 0.68em;
@@ -146,8 +147,8 @@
 
     .mes .avatar,
     .mes .avatar img {
-      width: 38px;
-      height: 38px;
+      width: var(--paper-avatar-size, 44px);
+      height: var(--paper-avatar-size, 44px);
       border-radius: 10px;
       display: block;
     }
@@ -155,6 +156,7 @@
     .mes .avatar img {
       border: 1px solid rgba(92, 75, 58, 0.2);
       object-fit: cover;
+      object-position: center 20%;
     }
 
     .mes_block {
@@ -172,8 +174,11 @@
 
     .mes_header_info {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .name_text {
@@ -182,7 +187,8 @@
       color: var(--paper-ink);
     }
 
-    .timestamp {
+    .timestamp,
+    .mes_generation_info {
       color: var(--paper-ink-muted);
       font-size: 0.8em;
       opacity: 0.85;
@@ -340,17 +346,43 @@
 
     <div id="sheld">
       <div id="chat">
+        <!-- 1 行极短用户消息（验证不撞 44px 头像下沿） -->
+        <div class="mes" mesid="0" is_user="true">
+          <div class="mesAvatarWrapper">
+            <div class="avatar">
+              <img alt="申头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23D8D0C0'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%239C3D30' opacity='.8'/%3E%3Cpath d='M16 74c3-14 14-21 24-21s21 7 24 21' fill='%233B6252' opacity='.85'/%3E%3C/svg%3E" />
+            </div>
+          </div>
+          <div class="mes_block">
+            <div class="ch_name">
+              <div class="mes_header_info" style="flex-direction:row; align-items:center; gap:6px;">
+                <span class="name_text">申</span>
+                <small class="timestamp">December 17, 2026 4:33 PM</small>
+              </div>
+              <div class="mes_buttons">
+                <span>•••</span>
+                <span>✎</span>
+              </div>
+            </div>
+            <div class="mes_text">
+              <p>8问完打野去</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 行角色信息头 + 长文 -->
         <div class="mes" mesid="1" is_user="false">
           <div class="mesAvatarWrapper">
             <div class="avatar">
-              <img alt="沈砚头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23E3DAC9'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%233B6252' opacity='.85'/%3E%3Cpath d='M16 74c3-14 14-21 24-21s21 7 24 21' fill='%235D554C' opacity='.8'/%3E%3C/svg%3E" />
+              <img alt="玛瑞斯全境DM主持人头像" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23E3DAC9'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%233B6252' opacity='.85'/%3E%3Cpath d='M16 74c3-14 14-21 24-21s21 7 24 21' fill='%235D554C' opacity='.8'/%3E%3C/svg%3E" />
             </div>
           </div>
           <div class="mes_block">
             <div class="ch_name">
               <div class="mes_header_info">
-                <span class="name_text">沈砚</span>
-                <small class="timestamp">21:14</small>
+                <span class="name_text">玛瑞斯全境DM主持人</span>
+                <small class="timestamp">December 17, 2026 4:33 PM</small>
+                <small class="mes_generation_info">首字 11.0s 5.4 词符/秒</small>
               </div>
               <div class="mes_buttons">
                 <span>•••</span>
@@ -359,8 +391,7 @@
             </div>
             <div class="mes_text">
               <p><em>檐角雨滴顺着青瓦滑落，敲在石阶上发出沉闷的声响。他将铜剪拨亮灯芯，指腹轻轻抚过纸面受潮后微微起皱的纹路。</em></p>
-              <p><q>“别急着翻最后一页，”</q> 沈砚抬起眼，目光穿过案几上浮动的茶烟，落进你掌心那枚残印里，<q>“墨迹遇水会晕，真正被刻意抹掉的那半句，藏在<u>夹层背面的蜡印</u>底下。”</q></p>
-              <p><em>你拖动下方滑块时，上半屏正文全程无遮罩、无模糊，行距与字号所见即所得地实时变化。</em></p>
+              <p><q>“别急着翻最后一页，”</q> 沈砚抬起眼，目光穿过案几上浮动的茶烟，落进你掌心那枚残印里。</p>
             </div>
           </div>
         </div>

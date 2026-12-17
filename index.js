@@ -13,6 +13,7 @@ export const STORAGE_BACKUP_KEY = 'tt_reading_tweaks_v1';
 export const STYLE_ELEMENT_ID = 'tt-reading-tweaks-style';
 
 const SLIDER_ORDER = [
+  'avatarSize',
   'textScale',
   'lineHeight',
   'paraGap',
@@ -90,13 +91,18 @@ export function createReadingTweaksController(deps = {}) {
 
   function ensureStyleElement() {
     if (!doc) return null;
+    const target = doc.head ?? doc.documentElement ?? doc.body;
     let styleEl = doc.querySelector(`#${STYLE_ELEMENT_ID}`);
-    if (styleEl) return styleEl;
+    if (styleEl) {
+      if (target && styleEl.nextSibling) {
+        target.appendChild(styleEl);
+      }
+      return styleEl;
+    }
 
     styleEl = doc.createElement('style');
     styleEl.id = STYLE_ELEMENT_ID;
     styleEl.setAttribute('data-source', 'tt-reading-tweaks');
-    const target = doc.head ?? doc.documentElement ?? doc.body;
     target?.appendChild(styleEl);
     return styleEl;
   }
