@@ -1,0 +1,12 @@
+{
+  "display_name": "阅读排版调节",
+  "loading_order": 55,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "AsCrovo",
+  "version": "1.0.0",
+  "homePage": "https://github.com/AsCrovo/tt-reading-tweaks",
+  "auto_update": false
+}

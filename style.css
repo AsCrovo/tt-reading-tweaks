@@ -1,0 +1,399 @@
+/* ============================================================================
+ * 阅读排版调节 (tt-reading-tweaks) UI 样式
+ * 特点：半屏透明无遮罩实时调节（上半区绝不加 blur 与暗遮罩）、散光友好暖浅色默认
+ * 约束：零外部导入、无外链、无全局通配重置
+ * ============================================================================ */
+
+/* 工具栏紧凑 Aa 入口按钮（对齐手机 34x34 底栏与桌面底栏） */
+.tt-rt-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 9px;
+}
+
+.tt-rt-toolbar-glyph {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.tt-rt-toolbar-btn.is-active {
+  color: var(--paper-accent, #3B6252);
+  background-color: var(--paper-accent-soft, rgba(59, 98, 82, 0.13));
+}
+
+.tt-rt-wand-icon,
+.tt-rt-settings-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--paper-border, rgba(92, 75, 58, 0.24));
+  background: var(--paper-reasoning-bg, #EFE9DC);
+  color: var(--paper-accent, #3B6252);
+}
+
+/* 半屏透明无遮罩宿主容器：上半屏 100% 透明且无 blur，确保看文实时清晰 */
+.tt-rt-sheet-backdrop {
+  --tt-rt-bg: var(--paper-surface, #FAF7F0);
+  --tt-rt-surface: var(--paper-reasoning-bg, #EFE9DC);
+  --tt-rt-surface-hover: #E4DCCB;
+  --tt-rt-ink: var(--paper-ink, #2E2A26);
+  --tt-rt-muted: var(--paper-ink-muted, #5D554C);
+  --tt-rt-accent: var(--paper-accent, #3B6252);
+  --tt-rt-accent-ink: #FAF7F0;
+  --tt-rt-border: var(--paper-border, rgba(92, 75, 58, 0.2));
+  --tt-rt-border-strong: var(--paper-border-strong, rgba(92, 75, 58, 0.3));
+
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: auto;
+  text-shadow: none;
+}
+
+.tt-rt-upper-dismiss {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tt-rt-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 52dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--tt-rt-bg);
+  color: var(--tt-rt-ink);
+  border-top: 1px solid var(--tt-rt-border-strong);
+  border-left: 1px solid var(--tt-rt-border);
+  border-right: 1px solid var(--tt-rt-border);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 28px rgba(46, 42, 38, 0.14);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: var(--mainFontFamily, system-ui, -apple-system, sans-serif);
+}
+
+.tt-rt-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: var(--tt-rt-bg);
+  border-bottom: 1px solid var(--tt-rt-border);
+  flex-shrink: 0;
+}
+
+.tt-rt-sheet-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tt-rt-sheet-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tt-rt-surface);
+  border: 1px solid var(--tt-rt-border);
+  color: var(--tt-rt-accent);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tt-rt-sheet-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-rt-ink);
+  white-space: nowrap;
+}
+
+.tt-rt-sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tt-rt-chip-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--tt-rt-border-strong);
+  background: var(--tt-rt-surface);
+  color: var(--tt-rt-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.tt-rt-chip-btn:hover {
+  background: var(--tt-rt-surface-hover);
+}
+
+.tt-rt-chip-btn.is-active,
+.tt-rt-chip-btn.tt-rt-chip-primary {
+  background: var(--tt-rt-accent);
+  border-color: var(--tt-rt-accent);
+  color: var(--tt-rt-accent-ink);
+  font-weight: 600;
+}
+
+.tt-rt-sheet-body {
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+/* 布局模式开关 */
+.tt-rt-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tt-rt-toggle-pill {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--tt-rt-border);
+  background: var(--tt-rt-surface);
+  color: var(--tt-rt-ink);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.tt-rt-toggle-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tt-rt-muted);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.tt-rt-toggle-pill.is-active {
+  border-color: var(--tt-rt-accent);
+  background: rgba(59, 98, 82, 0.12);
+  color: var(--tt-rt-ink);
+  font-weight: 600;
+}
+
+.tt-rt-toggle-pill.is-active .tt-rt-toggle-dot {
+  border-color: var(--tt-rt-accent);
+  background: var(--tt-rt-accent);
+}
+
+/* 纸面色温预设 */
+.tt-rt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tt-rt-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tt-rt-muted);
+}
+
+.tt-rt-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tt-rt-preset-pill {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tt-rt-border);
+  background: var(--tt-rt-surface);
+  color: var(--tt-rt-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.tt-rt-preset-pill.is-active {
+  border-color: var(--tt-rt-accent);
+  background: rgba(59, 98, 82, 0.13);
+  font-weight: 600;
+}
+
+.tt-rt-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--tt-rt-border-strong);
+  flex-shrink: 0;
+}
+
+/* 滑块与拇指步进按钮（>= 36px 触控高度） */
+.tt-rt-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tt-rt-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tt-rt-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tt-rt-slider-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tt-rt-ink);
+}
+
+.tt-rt-slider-val {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tt-rt-surface);
+  border: 1px solid var(--tt-rt-border);
+  color: var(--tt-rt-accent);
+}
+
+.tt-rt-slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tt-rt-step-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--tt-rt-border-strong);
+  background: var(--tt-rt-surface);
+  color: var(--tt-rt-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.tt-rt-step-btn:hover {
+  background: var(--tt-rt-surface-hover);
+}
+
+.tt-rt-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 6px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: rgba(92, 75, 58, 0.22);
+  cursor: pointer;
+}
+
+.tt-rt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tt-rt-accent);
+  border: 2px solid var(--tt-rt-bg);
+  box-shadow: 0 1px 4px rgba(46, 42, 38, 0.24);
+}
+
+.tt-rt-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tt-rt-accent);
+  border: 2px solid var(--tt-rt-bg);
+}
+
+/* 扩展设置抽屉 */
+.tt-rt-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.tt-rt-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 34px;
+}
+
+.tt-rt-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media screen and (max-width: 600px) {
+  .tt-rt-sheet {
+    max-width: 100%;
+    border-left: none;
+    border-right: none;
+  }
+}
